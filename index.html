@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Tic-Tac-Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #5a9e8e 0%, #3d7a6e 100%);
+            min-height: 100vh;
+            display: flex;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .sidebar {
+            background: #2c3e50;
+            border-radius: 12px;
+            padding: 15px;
+            width: 240px;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+        }
+
+        .player-header {
+            background: #34495e;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .player-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .player-level {
+            color: #95a5a6;
+            font-size: 12px;
+        }
+
+        .players-section h3 {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .player-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #34495e;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .player-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e74c3c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .player-symbol {
+            margin-left: auto;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .game-area {
+            flex: 1;
+            background: #34495e;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: calc(100% - 255px);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .turn-info {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .timer {
+            color: #95a5a6;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .leave-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .leave-btn:hover {
+            background: #c0392b;
+        }
+
+        .ultimate-board {
+            background: white;
+            border: 3px solid #e67e22;
+            border-radius: 12px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                border-color: #e67e22;
+                border-width: 4px;
+            }
+            50% {
+                border-color: #ff8c00;
+                border-width: 5px;
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(230, 126, 34, 0.6), inset 0 0 20px rgba(230, 126, 34, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(230, 126, 34, 0.9), inset 0 0 30px rgba(230, 126, 34, 0.3);
+            }
+        }
+
+        .mini-board {
+            border: 2px solid #e67e22;
+            border-radius: 6px;
+            padding: 5px;
+            background: white;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            position: relative;
+            transition: all 0.3s ease;
+            opacity: 0.5;
+        }
+
+        .mini-board.active {
+            background: #fff8f0;
+            opacity: 1;
+            animation: pulse 1.5s ease-in-out infinite, glow 1.5s ease-in-out infinite;
+            transform: scale(1.02);
+        }
+
+        .mini-board.active::before {
+            content: "PLAY HERE!";
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff8c00;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            z-index: 10;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .mini-board:not(.active):not(.won) {
+            opacity: 0.4;
+            filter: grayscale(30%);
+        }
+
+        .mini-board.won {
+            opacity: 0.6;
+        }
+
+        .mini-board.won::after {
+            content: attr(data-winner);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            font-weight: bold;
+            color: rgba(52, 73, 94, 0.3);
+            pointer-events: none;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            border: 2px solid #bdc3c7;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            min-height: 30px;
+        }
+
+        .cell:hover:not(.filled) {
+            background: #ecf0f1;
+            transform: scale(1.08);
+        }
+
+        .cell.filled {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: #2c3e50;
+        }
+
+        .cell.o {
+            color: #3498db;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 15px auto 0;
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: #229954;
+        }
+
+        .game-mode-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #34495e;
+        }
+
+        .game-mode-section h3 {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            background: #34495e;
+            color: white;
+            border: 2px solid transparent;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .mode-btn:hover {
+            background: #415a77;
+        }
+
+        .mode-btn.active {
+            background: #e67e22;
+            border-color: #ff8c00;
+        }
+
+        .mode-time {
+            color: #95a5a6;
+            font-size: 11px;
+            font-weight: normal;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .timer.warning {
+            color: #e74c3c;
+            font-weight: bold;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .game-over-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .game-over-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .game-over-modal {
+            background: #2c3e50;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .game-over-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .game-over-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .game-over-message {
+            font-size: 18px;
+            color: #95a5a6;
+            margin-bottom: 30px;
+        }
+
+        .play-again-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 0 10px;
+        }
+
+        .play-again-btn:hover {
+            background: #229954;
+            transform: scale(1.05);
+        }
+
+        .change-mode-btn {
+            background: #34495e;
+            color: white;
+            border: 2px solid #95a5a6;
+            padding: 15px 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 0 10px;
+        }
+
+        .change-mode-btn:hover {
+            background: #415a77;
+            border-color: #bdc3c7;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .game-area {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="player-header">
+                <div class="player-name">EpicGamer101</div>
+                <div class="player-level">Rookie - LVL 0</div>
+            </div>
+
+            <div class="players-section">
+                <h3>Players (2/2)</h3>
+                <div class="player-item">
+                    <div class="player-avatar">😠</div>
+                    <div>You</div>
+                    <div class="player-symbol">✕</div>
+                </div>
+                <div class="player-item">
+                    <div class="player-avatar" style="background: #f39c12;">😎</div>
+                    <div>MyUniqueUser</div>
+                    <div class="player-symbol">○</div>
+                </div>
+            </div>
+
+            <div class="game-mode-section">
+                <h3>Game Mode</h3>
+                <div class="mode-buttons">
+                    <button class="mode-btn" onclick="setGameMode('bullet')">
+                        Bullet
+                        <span class="mode-time">5 seconds per turn</span>
+                    </button>
+                    <button class="mode-btn" onclick="setGameMode('blitz')">
+                        Blitz
+                        <span class="mode-time">10 seconds per turn</span>
+                    </button>
+                    <button class="mode-btn active" onclick="setGameMode('rapid')">
+                        Rapid
+                        <span class="mode-time">15 seconds per turn</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="game-header">
+                <div>
+                    <div class="turn-info" id="turnInfo">Ready to play?</div>
+                    <div class="timer" id="timer">Select a mode and start!</div>
+                </div>
+                <button class="leave-btn" id="startBtn" onclick="startGame()">Start Game</button>
+            </div>
+
+            <div class="ultimate-board" id="ultimateBoard"></div>
+
+            <div class="status" id="status">Choose a game mode and click Start Game!</div>
+        </div>
+    </div>
+
+    <div class="game-over-overlay" id="gameOverOverlay">
+        <div class="game-over-modal">
+            <div class="game-over-icon" id="gameOverIcon">🎉</div>
+            <div class="game-over-title" id="gameOverTitle">You Won!</div>
+            <div class="game-over-message" id="gameOverMessage">Great job!</div>
+            <div class="game-over-buttons">
+                <button class="play-again-btn" onclick="playAgain()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TIME_CONTROLS = {
+            bullet: 5,
+            blitz: 10,
+            rapid: 15
+        };
+
+        const state = {
+            currentPlayer: 'X',
+            nextBoard: null,
+            boards: Array(9).fill(null).map(() => Array(9).fill(null)),
+            wonBoards: Array(9).fill(null),
+            gameOver: false,
+            gameStarted: false,
+            timeLeft: 15,
+            gameMode: 'rapid'
+        };
+
+        let timerInterval;
+
+        function setGameMode(mode) {
+            state.gameMode = mode;
+            state.timeLeft = TIME_CONTROLS[mode];
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.mode-btn').classList.add('active');
+
+            if (!state.gameStarted) {
+                document.getElementById('timer').textContent = `${TIME_CONTROLS[mode]} seconds per turn`;
+            }
+        }
+
+        function startGame() {
+            state.gameStarted = true;
+            state.gameOver = false;
+            state.currentPlayer = 'X';
+            state.nextBoard = null;
+            state.boards = Array(9).fill(null).map(() => Array(9).fill(null));
+            state.wonBoards = Array(9).fill(null);
+
+            document.getElementById('turnInfo').textContent = 'Your turn';
+            document.getElementById('status').textContent = 'Click any cell to make your move!';
+            document.getElementById('startBtn').textContent = 'New Game';
+            document.getElementById('startBtn').onclick = resetToStart;
+
+            initGame();
+        }
+
+        function resetToStart() {
+            if (confirm('Are you sure you want to start a new game?')) {
+                clearInterval(timerInterval);
+                state.gameStarted = false;
+                state.gameOver = false;
+                state.currentPlayer = 'X';
+                state.nextBoard = null;
+                state.boards = Array(9).fill(null).map(() => Array(9).fill(null));
+                state.wonBoards = Array(9).fill(null);
+
+                document.getElementById('turnInfo').textContent = 'Ready to play?';
+                document.getElementById('timer').textContent = `${TIME_CONTROLS[state.gameMode]} seconds per turn`;
+                document.getElementById('status').textContent = 'Choose a game mode and click Start Game!';
+                document.getElementById('startBtn').textContent = 'Start Game';
+                document.getElementById('startBtn').onclick = startGame;
+                document.getElementById('timer').classList.remove('warning');
+
+                const ultimateBoard = document.getElementById('ultimateBoard');
+                ultimateBoard.innerHTML = '';
+                for (let i = 0; i < 9; i++) {
+                    const miniBoard = document.createElement('div');
+                    miniBoard.className = 'mini-board';
+                    miniBoard.dataset.board = i;
+
+                    for (let j = 0; j < 9; j++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.board = i;
+                        cell.dataset.cell = j;
+                        miniBoard.appendChild(cell);
+                    }
+                    ultimateBoard.appendChild(miniBoard);
+                }
+            }
+        }
+
+        function playAgain() {
+            document.getElementById('gameOverOverlay').classList.remove('show');
+            state.gameStarted = true;
+            state.gameOver = false;
+            state.currentPlayer = 'X';
+            state.nextBoard = null;
+            state.boards = Array(9).fill(null).map(() => Array(9).fill(null));
+            state.wonBoards = Array(9).fill(null);
+
+            document.getElementById('turnInfo').textContent = 'Your turn';
+            document.getElementById('status').textContent = 'Click any cell to make your move!';
+            document.getElementById('timer').classList.remove('warning');
+
+            initGame();
+        }
+
+        function initGame() {
+            const ultimateBoard = document.getElementById('ultimateBoard');
+            ultimateBoard.innerHTML = '';
+
+            for (let i = 0; i < 9; i++) {
+                const miniBoard = document.createElement('div');
+                miniBoard.className = 'mini-board';
+                miniBoard.dataset.board = i;
+
+                for (let j = 0; j < 9; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.board = i;
+                    cell.dataset.cell = j;
+                    cell.onclick = () => handleCellClick(i, j);
+                    miniBoard.appendChild(cell);
+                }
+
+                ultimateBoard.appendChild(miniBoard);
+            }
+
+            updateActiveBoards();
+            if (state.gameStarted) {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            state.timeLeft = TIME_CONTROLS[state.gameMode];
+            updateTimer();
+
+            timerInterval = setInterval(() => {
+                state.timeLeft--;
+                updateTimer();
+
+                if (state.timeLeft <= 0) {
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(state.timeLeft / 60);
+            const seconds = state.timeLeft % 60;
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent =
+                `${minutes}:${seconds.toString().padStart(2, '0')} REMAINING...`;
+
+            if (state.timeLeft <= 3) {
+                timerElement.classList.add('warning');
+            } else {
+                timerElement.classList.remove('warning');
+            }
+        }
+
+        function handleTimeOut() {
+            clearInterval(timerInterval);
+            const loser = state.currentPlayer;
+            const winner = loser === 'X' ? 'O' : 'X';
+            endGame(winner, 'timeout');
+        }
+
+        function handleCellClick(boardIndex, cellIndex) {
+            if (state.gameOver) return;
+            if (state.boards[boardIndex][cellIndex]) return;
+            if (state.wonBoards[boardIndex]) return;
+            if (state.nextBoard !== null && state.nextBoard !== boardIndex) return;
+
+            state.boards[boardIndex][cellIndex] = state.currentPlayer;
+            updateCell(boardIndex, cellIndex);
+
+            const boardWinner = checkBoardWinner(boardIndex);
+            if (boardWinner) {
+                state.wonBoards[boardIndex] = boardWinner;
+                markBoardWon(boardIndex, boardWinner);
+
+                const gameWinner = checkGameWinner();
+                if (gameWinner) {
+                    endGame(gameWinner);
+                    return;
+                }
+            }
+
+            if (state.wonBoards[cellIndex] || isBoardFull(cellIndex)) {
+                state.nextBoard = null;
+            } else {
+                state.nextBoard = cellIndex;
+            }
+
+            switchPlayer();
+            updateActiveBoards();
+            updateStatus();
+            startTimer();
+        }
+
+        function updateCell(boardIndex, cellIndex) {
+            const cell = document.querySelector(
+                `[data-board="${boardIndex}"][data-cell="${cellIndex}"]`
+            );
+            cell.textContent = state.currentPlayer;
+            cell.classList.add('filled', state.currentPlayer.toLowerCase());
+        }
+
+        function checkBoardWinner(boardIndex) {
+            const board = state.boards[boardIndex];
+            const lines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            for (let line of lines) {
+                const [a, b, c] = line;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return board[a];
+                }
+            }
+            return null;
+        }
+
+        function checkGameWinner() {
+            const lines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            for (let line of lines) {
+                const [a, b, c] = line;
+                if (state.wonBoards[a] &&
+                    state.wonBoards[a] === state.wonBoards[b] &&
+                    state.wonBoards[a] === state.wonBoards[c]) {
+                    return state.wonBoards[a];
+                }
+            }
+            return null;
+        }
+
+        function isBoardFull(boardIndex) {
+            return state.boards[boardIndex].every(cell => cell !== null);
+        }
+
+        function markBoardWon(boardIndex, winner) {
+            const miniBoard = document.querySelector(
+                `.mini-board[data-board="${boardIndex}"]`
+            );
+            miniBoard.classList.add('won');
+            miniBoard.dataset.winner = winner;
+        }
+
+        function updateActiveBoards() {
+            const miniBoards = document.querySelectorAll('.mini-board');
+            miniBoards.forEach((board, index) => {
+                if (state.nextBoard === null) {
+                    if (!state.wonBoards[index] && !isBoardFull(index)) {
+                        board.classList.add('active');
+                    } else {
+                        board.classList.remove('active');
+                    }
+                } else {
+                    if (index === state.nextBoard) {
+                        board.classList.add('active');
+                    } else {
+                        board.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        function switchPlayer() {
+            state.currentPlayer = state.currentPlayer === 'X' ? 'O' : 'X';
+            const turnInfo = document.getElementById('turnInfo');
+            turnInfo.textContent = state.currentPlayer === 'X' ? 'Your turn' : "Opponent's turn";
+        }
+
+        function updateStatus() {
+            const status = document.getElementById('status');
+            if (state.nextBoard === null) {
+                status.textContent = 'Play in any available board!';
+            } else {
+                status.textContent = `Must play in board ${state.nextBoard + 1}`;
+            }
+        }
+
+        function endGame(winner, reason = 'normal') {
+            state.gameOver = true;
+            clearInterval(timerInterval);
+
+            document.querySelectorAll('.mini-board').forEach(board => {
+                board.classList.remove('active');
+            });
+
+            const overlay = document.getElementById('gameOverOverlay');
+            const icon = document.getElementById('gameOverIcon');
+            const title = document.getElementById('gameOverTitle');
+            const message = document.getElementById('gameOverMessage');
+
+            if (reason === 'timeout') {
+                if (winner === 'X') {
+                    icon.textContent = '⏱️';
+                    title.textContent = 'You Won!';
+                    message.textContent = 'Opponent ran out of time!';
+                } else {
+                    icon.textContent = '⏱️';
+                    title.textContent = 'You Lost!';
+                    message.textContent = 'You ran out of time!';
+                }
+            } else {
+                if (winner === 'X') {
+                    icon.textContent = '🎉';
+                    title.textContent = 'You Won!';
+                    message.textContent = 'Congratulations! You beat your opponent!';
+                } else {
+                    icon.textContent = '💔';
+                    title.textContent = 'You Lost!';
+                    message.textContent = 'Better luck next time!';
+                }
+            }
+
+            setTimeout(() => {
+                overlay.classList.add('show');
+            }, 500);
+        }
+
+        // Initialize the board on page load (but don't start the game)
+        const ultimateBoard = document.getElementById('ultimateBoard');
+        for (let i = 0; i < 9; i++) {
+            const miniBoard = document.createElement('div');
+            miniBoard.className = 'mini-board';
+            miniBoard.dataset.board = i;
+
+            for (let j = 0; j < 9; j++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.board = i;
+                cell.dataset.cell = j;
+                miniBoard.appendChild(cell);
+            }
+            ultimateBoard.appendChild(miniBoard);
+        }
+    </script>
+</body>
+</html>
